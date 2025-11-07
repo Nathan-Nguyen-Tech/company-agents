@@ -1,0 +1,84 @@
+# Sales Agent Configuration
+
+agent:
+  name: "Sales Report Agent"
+  version: "1.0.0"
+  description: "Automated sales data analysis and report generation"
+
+data:
+  # Supported file patterns
+  file_patterns:
+    - "sales_{year}_{month:02d}.xlsx"
+    - "sales_{year}_{month:02d}.csv"
+    - "sales_data_{year}_{month:02d}.xlsx"
+    - "sales_data_{year}_{month:02d}.csv"
+
+  # Column mapping (auto-detect with these common names)
+  column_mapping:
+    date: ["date", "ngay", "ngày", "order_date", "sale_date"]
+    product: ["product", "san_pham", "sản phẩm", "product_name", "item"]
+    quantity: ["quantity", "so_luong", "số lượng", "qty", "amount"]
+    unit_price: ["unit_price", "gia", "giá", "price", "don_gia", "đơn giá"]
+    customer: ["customer", "customer_id", "khach_hang", "khách hàng", "client"]
+    region: ["region", "vung", "vùng", "khu_vuc", "khu vực", "area"]
+
+analysis:
+  # Top products to display
+  top_products_count: 5
+
+  # Regions to analyze
+  regions:
+    - "North"
+    - "South"
+    - "Central"
+    - "Bắc"
+    - "Nam"
+    - "Trung"
+
+  # Metrics to calculate
+  metrics:
+    - "total_revenue"
+    - "total_orders"
+    - "average_order_value"
+    - "total_quantity"
+    - "unique_customers"
+
+visualization:
+  # Chart settings
+  style: "seaborn-v0_8-darkgrid"
+  figure_size: [12, 6]
+  dpi: 300
+  color_palette: "Set2"
+
+  # Chart types to generate
+  charts:
+    - type: "bar"
+      title: "Top 5 Sản Phẩm Bán Chạy"
+      filename: "top_products.png"
+
+    - type: "line"
+      title: "Xu Hướng Doanh Thu Theo Ngày"
+      filename: "revenue_trend.png"
+
+    - type: "pie"
+      title: "Doanh Thu Theo Vùng"
+      filename: "revenue_by_region.png"
+
+report:
+  # Report template settings
+  format: "markdown"
+  language: "vi"
+
+  # Sections to include
+  sections:
+    - "executive_summary"
+    - "key_metrics"
+    - "product_analysis"
+    - "regional_analysis"
+    - "trend_analysis"
+    - "insights"
+
+  # Number formatting
+  currency_symbol: "₫"
+  number_format: "{:,.0f}"
+  percentage_format: "{:.2f}%"

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sales-agent": {
+      "command": "python",
+      "args": [
+        "D:/path/to/company-agents/mcp_servers/sales_agent_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "D:/path/to/company-agents"
+      }
+    }
+  }
+}
