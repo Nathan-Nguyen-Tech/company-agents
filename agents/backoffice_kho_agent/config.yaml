@@ -1,0 +1,292 @@
+# BackOffice Kho Agent Configuration
+# Automated purchasing assistant for medical laboratory
+
+agent:
+  name: "BackOffice Kho Agent"
+  version: "1.0.0"
+  description: "Automated purchasing assistant for medical laboratory that calculates supply and chemical requirements based on customer volume and service packages, compares with current inventory, and generates purchase orders with proper unit conversions and rounding."
+  author: "Company Agents System"
+  created_date: "2025-02-07"
+
+# Google Sheets Configuration
+google_sheets:
+  spreadsheet_id: "1y18Hm-QYHzt5PrdiisPKxmWQidVNEBaG2NthP5Fc800"
+  service_account_key: "D:\\Compass_Coding\\COMPASS_DESKTOP_AGENT\\company-agents\\Config\\service-account-key.json"
+
+  # Sheet names and their purposes
+  sheets:
+    vtth: "VTTH"  # Medical supplies master data
+    chemical_details: "Hoa Chat Chi Tiet"  # Chemical details - PRIMARY filtering sheet
+    chemical_qc_calib: "Hoa Chat"  # Chemical QC/CALIB lookup - SECONDARY reference sheet
+    purchase_orders_metadata: "Phiếu Mua Hàng"  # Purchase order tracking
+    purchase_orders_details: "Chi Tiết Phiếu Mua Hàng"  # Line items tracking
+    supplier_prices: "Bảng giá nhà cung cấp"  # Price comparison
+    po_template: "Phiếu mua hàng mẫu version 1"  # Purchase order template
+    inventory: "Inventory"  # Current inventory/stock levels
+
+# Service Package Definitions
+service_packages:
+  gold:
+    name: "Gói vàng"
+    english_name: "Gold Package"
+    vtth_column_index: 9  # Column for consumption rate
+    chemical_column_index: 12  # Column for package marker
+
+  basic:
+    name: "Gói đồng"
+    english_name: "Bronze Package"
+    vtth_column_index: 7
+    chemical_column_index: 13
+
+  silver:
+    name: "Gói bạc"
+    english_name: "Silver Package"
+    vtth_column_index: 11
+    chemical_column_index: 14
+
+# QC and Calibration Settings
+qc_calibration:
+  # Default values when not found in data
+  defaults:
+    qc_tests: 2
+    calibration_tests: 4
+
+  # Keywords that indicate NO QC/CALIB requirements
+  no_qc_calib_keywords:
+    - "wash"
+    - "dung dịch"
+    - "diluit"
+    - "lyse"
+    - "clean"
+    - "dye"
+    - "tiểu"
+
+  # Standard QC/CALIB supplement list
+  supplements:
+    - name: "ERBA PATH"
+      type: "QC serum"
+      quantity: 2
+      unit: "vial"
+
+    - name: "ERBA NORM Level-2"
+      type: "QC serum"
+      quantity: 2
+      unit: "vial"
+
+    - name: "XL MULTICAL 4×3ml"
+      type: "Calibrator"
+      quantity: 2
+      unit: "vial"
+
+    - name: "HDL/LDL Cal"
+      type: "Calibrator"
+      quantity: 1
+      unit: "vial"
+      condition: "if HDL/LDL tests included"
+
+# Column Mappings for VTTH Sheet
+vtth_columns:
+  index: 0  # STT
+  name: 1  # Vật tư tiêu hao
+  price: 2  # Giá
+  large_unit: 3  # Đơn vị tính
+  conversion_ratio: 4  # Số lượng vật tư trong 1 Đơn vị tính
+  specifications: 5  # Quy cách
+  unit_price: 6  # Đơn giá (1 đơn vị)
+  basic_consumption: 7  # B2B-Gói đồng-Số lượng VTTH sử dụng
+  basic_cost: 8  # B2B-Gói đồng-Thành tiền
+  gold_consumption: 9  # B2B-Gói vàng-Số lượng VTTH sử dụng
+  gold_cost: 10  # B2B-Gói vàng-Thành tiền
+  silver_consumption: 11  # B2B-Gói bạc-Số lượng VTTH sử dụng
+  silver_cost: 12  # B2B-Gói bạc-Thành tiền
+  notes: 17  # Ghi chú
+
+# Column Mappings for Chemical Details Sheet (PRIMARY for filtering)
+chemical_details_columns:
+  compass_code: 0  # Mã Compass
+  supplier_code: 1  # Mã NCC
+  product_category: 2  # Loại sản phẩm
+  name: 3  # Tên xét nghiệm
+  category: 4  # Danh mục
+  type: 5  # Loại hóa chất (CRITICAL: Must = "Chạy mẫu")
+  test_type: 6  # Loại xét nghiệm
+  specifications: 7  # Quy cách
+  total_price: 8  # Tổng thành tiền
+  vials_per_box: 9  # Số lọ (Lọ/hộp) - conversion ratio
+  tests_per_vial: 10  # Số test (test/lọ)
+  unit_price: 11  # Đơn giá (test/lọ)
+  gold_package: 12  # Gói vàng
+  basic_package: 13  # Gói đồng
+  silver_package: 14  # Gói bạc
+
+# Column Mappings for Chemical QC/CALIB Sheet (SECONDARY for lookup)
+chemical_qc_calib_columns:
+  index: 0  # STT
+  category: 1  # Danh mục
+  test_name: 2  # Loại xét nghiệm (for matching)
+  description: 3  # Diễn giải
+  customer_count: 4  # Số lượng khách
+  supplier_code: 5  # Mã HC NCC
+  specifications: 6  # Quy cách
+  price: 7  # Giá hóa chất
+  vials_per_box: 8  # Số lọ (Lọ/hộp)
+  tests_per_vial: 9  # Số test (test/lọ)
+  total_tests: 10  # Tổng số Test
+  unit_price: 11  # Đơn giá (1 mẫu)
+  qc_code: 12  # QC Mã HC QC
+  qc_price: 13  # Giá QC
+  qc_spec: 14  # Quy cách(QC)
+  qc_usage_freq: 15  # Số lần sử dụng QC
+  qc_tests_per_run: 16  # Số test cho 1 lần QC (CRITICAL)
+  qc_daily_price: 17  # Đơn giá QC (1 ngày)
+  qc_test_price: 18  # Đơn giá QC (1 mẫu)
+  calib_code: 19  # Mã NCC CALIB
+  calib_price: 20  # Đơn giá CALIB
+  calib_spec: 21  # Quy cách CALIB
+  calib_volume: 22  # Dung tích (ml) CALIB
+  calib_usage_freq: 23  # Số lần sử dụng CALIB
+  calib_tests_per_run: 24  # Số test cho 1 lần calib (CRITICAL)
+  calib_run_price: 25  # Đơn giá calib (1 lần)
+  calib_test_price: 26  # Đơn giá CALIB (1 mẫu)
+
+# Purchase Order Settings
+purchase_order:
+  # Template sheet to copy
+  template_sheet: "Phiếu mua hàng mẫu version 1"
+
+  # Naming convention: Phiếu_YYYYMMDD_HHMMSS
+  prefix: "Phiếu"
+
+  # Default requester info
+  default_requester:
+    name: "Phòng Xét Nghiệm"
+    department: "Phòng XN"
+
+  # Header row positions (for template population)
+  header_positions:
+    order_number_row: 1
+    date_row: 2
+    requester_row: 3
+    department_row: 4
+    context_row: 5
+
+  # Line items table start row
+  line_items_start_row: 9
+
+  # Status options
+  statuses:
+    - "Đã tạo"
+    - "Đã duyệt"
+    - "Hoàn thành"
+    - "Đã hủy"
+
+# Unit Conversion Rules
+unit_conversion:
+  # Always convert to smallest unit for comparisons
+  comparison_unit: "smallest"
+
+  # Purchase orders always use large units
+  purchase_order_unit: "largest"
+
+  # Rounding method for purchase quantities
+  rounding_method: "ROUNDUP"  # Always round up (ceiling)
+
+  # Large unit identifiers
+  large_units:
+    box: ["Hộp", "Box", "hộp", "box"]
+    bottle: ["Chai", "Bottle", "chai", "bottle"]
+    container: ["Thùng", "Container", "thùng", "container", "20L", "20l"]
+
+# Inventory Comparison Settings
+inventory:
+  # Status classifications
+  statuses:
+    sufficient: "SUFFICIENT STOCK"
+    need_purchase: "NEED TO PURCHASE"
+    out_of_stock: "OUT OF STOCK"
+
+  # Name normalization for matching
+  normalization:
+    lowercase: true
+    trim_spaces: true
+    remove_special_chars: true
+
+  # Fuzzy matching threshold (0-100)
+  fuzzy_match_threshold: 85
+
+# Chemical Filtering Logic
+chemical_filtering:
+  # Type filter (CRITICAL)
+  required_type: "Chạy mẫu"  # Only include "Running Samples" type
+
+  # Package marker
+  package_marker: "x"  # "x" means included in package
+
+  # Large volume identifiers (use "Container" as purchase unit)
+  large_volume_keywords:
+    - "20L"
+    - "20l"
+    - "20 L"
+    - "20 l"
+
+# Report Settings
+reports:
+  # Maximum items to display before summarizing
+  max_items_display: 50
+
+  # Number format
+  number_format:
+    decimal_places: 2
+    thousands_separator: ","
+
+  # Date format
+  date_format: "%d/%m/%Y"
+  datetime_format: "%d/%m/%Y %H:%M:%S"
+
+  # Table styles
+  table_styles:
+    header_align: "left"
+    number_align: "right"
+    text_align: "left"
+
+# Logging Settings
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  date_format: "%Y-%m-%d %H:%M:%S"
+
+# Business Rules
+business_rules:
+  # Rule #1: Unit Conversion for Inventory Comparison
+  - id: "BR001"
+    name: "Unit Conversion for Inventory Comparison"
+    description: "ALWAYS compare using smallest unit, then convert to largest unit for purchase orders"
+
+  # Rule #2: Chemical Filtering Logic
+  - id: "BR002"
+    name: "Chemical Filtering Logic"
+    description: "Filter from 'Hoa Chat Chi Tiet' by type='Chạy mẫu' and package marker, then lookup QC/CALIB from 'Hoa Chat'"
+
+  # Rule #3: Purchase Order Format
+  - id: "BR003"
+    name: "Purchase Order Format"
+    description: "MUST copy from template, use large units only, ROUNDUP all quantities, include proper metadata"
+
+# Error Handling
+error_handling:
+  # Data quality issues
+  missing_conversion_ratio:
+    action: "flag_error"
+    message: "Cannot proceed - missing conversion ratio. Please correct master data."
+
+  negative_inventory:
+    action: "treat_as_zero"
+    message: "Negative inventory detected - treating as zero and flagging for investigation."
+
+  product_name_mismatch:
+    action: "fuzzy_match"
+    message: "Product name not found - attempting fuzzy match. Unmatched items will be reported."
+
+  template_not_found:
+    action: "stop"
+    message: "Purchase order template not found. Cannot create purchase order."

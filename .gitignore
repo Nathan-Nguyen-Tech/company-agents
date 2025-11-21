@@ -4,6 +4,9 @@ __pycache__/
 *$py.class
 *.so
 .Python
+venv/
+env/
+ENV/
 build/
 develop-eggs/
 dist/
@@ -16,17 +19,9 @@ parts/
 sdist/
 var/
 wheels/
-pip-wheel-metadata/
-share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-
-# Virtual Environment
-venv/
-ENV/
-env/
-.venv
 
 # IDE
 .vscode/
@@ -35,41 +30,23 @@ env/
 *.swo
 *~
 
+# Credentials and Secrets
+Config/service-account-key.json
+*.json.secret
+*.credentials
+.env
+.env.local
+
+# Temporary files
+temp_*.xlsx
+temp_*.csv
+tonkho*.xlsx
+nul
+
 # OS
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# Project specific
-.env
+# Test outputs
 *.log
-
-# Data files (optional - comment out if you want to track data)
-data/**/*.xlsx
-data/**/*.csv
-data/**/*.xls
-!data/**/create_sample_data.py
-
-# Reports
-reports/*.md
-reports/*.png
-reports/*.jpg
-reports/*.pdf
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Jupyter Notebooks
-.ipynb_checkpoints/
-*.ipynb
-
-# Temporary files
-*.tmp
-*.temp
-.cache/
-
-# Claude settings (keep commands, ignore local settings)
-.claude/settings.local.json
+test_output/
